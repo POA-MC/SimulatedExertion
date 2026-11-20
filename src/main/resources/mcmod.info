@@ -1,0 +1,16 @@
+[
+  {
+    "modid": "simulatedexertion",
+    "name": "SimulatedExertion",
+    "description": "生命值与饥饿值使用同一二次曲线降低移动速度，并乘法叠加。默认 y=-x^2+2x，x=当前/最大（生命值），饥饿值 x=食物/20。不疾跑、不跳跃（站立或普通步行）时缓慢回复饥饿；系数、回饿速率、总消耗倍率和跳跃消耗倍率可通过 /simulatedexertion 指令调整并持久化。",
+    "version": "1.3.0",
+    "mcversion": "1.12.2",
+    "url": "",
+    "updateUrl": "",
+    "authorList": ["Scott"],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": ["mixinbooter"]
+  }
+]

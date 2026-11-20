@@ -1,0 +1,11 @@
+[
+  {
+    "modid": "simulatedexertiontest",
+    "name": "SimulatedExertion Test",
+    "description": "Test harness for SimulatedExertion",
+    "version": "1.0",
+    "mcversion": "1.12.2",
+    "authorList": ["Scott"],
+    "dependencies": ["simulatedexertion"]
+  }
+]

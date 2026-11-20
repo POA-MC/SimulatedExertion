@@ -1,0 +1,77 @@
+# SimulatedExertion
+
+Minecraft Forge 1.12.2 服务端 Mod。生命值和饥饿值通过同一条二次曲线影响移动速度，两者乘法叠加；同时提供饥饿回复、饥饿消耗倍率和跳跃消耗倍率。
+
+## 前置
+
+- Minecraft Forge 1.12.2
+- **MixinBooter**（必需前置）
+- Java 8（仅构建需要）
+
+Mod 为服务端 Mod，客户端不需要安装。
+
+## 功能
+
+- 生命值、饥饿值分别按 `y = a*x² + b*x + c` 计算速度倍率，最终倍率为两者乘积。
+- 默认公式 `y = -x² + 2x`，结果限制在 0 到 1。
+- 站立或普通步行时缓慢回复饥饿；疾跑、跳跃/空中、骑马、鞘翅和创造飞行时不回复。
+- 可调整总饥饿消耗倍率，以及额外的跳跃消耗倍率。
+- 配置和指令修改会持久化到 `config/SimulatedExertion/settings.cfg`。
+- 首次运行时自动迁移旧 `config/VitalSpeed/settings.cfg` 或 `config/HealthSpeed/settings.cfg`。
+
+## 指令
+
+```text
+/simulatedexertion set <a> <b> [c]
+/simulatedexertion regen <点/秒>
+/simulatedexertion decay <倍率>
+/simulatedexertion jumpdecay <倍率>
+/simulatedexertion get
+/simulatedexertion reset
+```
+
+- `set`：设置生命值和饥饿值共用的二次曲线。
+- `regen`：设置站立/步行时的回饿速率，范围 0–20 点/秒。
+- `decay`：总饥饿消耗倍率，1 为原版，大于 1 更快。
+- `jumpdecay`：在总倍率基础上额外乘到跳跃消耗上，1 为原版。
+- `get` / `reset`：查看配置 / 恢复默认。
+
+权限等级：4（管理员或控制台）。
+
+## 配置
+
+`config/SimulatedExertion/settings.cfg`：
+
+```properties
+a=-1.0
+b=2.0
+c=0.0
+regen=0.1
+decay=1.0
+jumpdecay=1.0
+```
+
+## 构建
+
+需要 Java 8 和 MixinBooter 的开发环境：
+
+```bash
+./build-mod.sh
+```
+
+输出：
+
+```text
+/home/scottfoliage/simulatedexertion/build/SimulatedExertion-1.12.2-1.3.0.jar
+```
+
+## 测试
+
+`build-test.sh` 会构建测试 Mod，在独立目录启动一个临时 Forge 服务器，并验证公式、回复规则、命令、消耗倍率、旧配置迁移和 Mixin 注入。
+
+```bash
+./build-mod.sh
+./build-test.sh
+```
+
+测试服务器使用 `25573` 端口，不会影响正式服务器。

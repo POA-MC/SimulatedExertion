@@ -1,0 +1,12 @@
+build/
+out/
+run/
+logs/
+config/
+*.jar
+*.class
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
