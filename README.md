@@ -1,14 +1,14 @@
 # SimulatedExertion
 
-Minecraft Forge 1.12.2 服务端 Mod。生命值和饥饿值通过同一条二次曲线影响移动速度，两者乘法叠加；同时提供饥饿回复、饥饿消耗倍率和跳跃消耗倍率。
+Minecraft Forge 1.12.2 双端 Mod。生命值和饥饿值通过同一条二次曲线影响移动速度，两者乘法叠加；同时提供饥饿回复、饥饿消耗倍率和跳跃消耗倍率。
 
 ## 前置
 
 - Minecraft Forge 1.12.2
-- **MixinBooter**（必需前置）
+- **MixinBooter**（仅服务端需要）
 - Java 8（仅构建需要）
 
-Mod 为服务端 Mod，客户端不需要安装。
+这是双端 Mod：服务端计算跳跃倍率，客户端只应用服务端发来的最终水平冲量；客户端必须安装同版本 SimulatedExertion，但不需要 MixinBooter。FML 握手阶段会拒绝未安装或版本不匹配的客户端。
 
 ## 功能
 
@@ -16,6 +16,7 @@ Mod 为服务端 Mod，客户端不需要安装。
 - 默认公式 `y = -x² + 2x`，结果限制在 0 到 1。
 - 站立或普通步行时缓慢回复饥饿；疾跑、跳跃/空中、骑马、鞘翅和创造飞行时不回复。
 - 可调整总饥饿消耗倍率，以及额外的跳跃消耗倍率。
+- 疾跑跳跃时，服务端根据生命/饥饿计算最终倍率并发送，客户端只把该倍率应用到跳跃时的水平动量上；不再切换空中移动速度属性，因此不会反复改变 FOV。
 - 配置和指令修改会持久化到 `config/SimulatedExertion/settings.cfg`。
 - 首次运行时自动迁移旧 `config/VitalSpeed/settings.cfg` 或 `config/HealthSpeed/settings.cfg`。
 
@@ -62,7 +63,7 @@ jumpdecay=1.0
 输出：
 
 ```text
-/home/scottfoliage/simulatedexertion/build/SimulatedExertion-1.12.2-1.3.0.jar
+/home/scottfoliage/simulatedexertion/build/SimulatedExertion-1.12.2-1.4.0.jar
 ```
 
 ## 测试

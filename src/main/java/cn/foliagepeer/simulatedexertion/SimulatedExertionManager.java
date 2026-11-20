@@ -20,6 +20,7 @@ public final class SimulatedExertionManager {
     private static final int OPERATION_MULTIPLY_TOTAL = 2;
     private static final double EPSILON = 1.0E-4D;
     private static final Map<UUID, Double> regenAccumulators = new HashMap<UUID, Double>();
+    private static final Map<UUID, Float> sentJumpFactors = new HashMap<UUID, Float>();
 
     private SimulatedExertionManager() {
     }
@@ -65,6 +66,7 @@ public final class SimulatedExertionManager {
         FoodStats foodStats = player.func_71024_bL();
         int foodLevel = foodStats == null ? 20 : foodStats.func_75116_a();
         double multiplier = combinedMultiplier(player.func_110143_aJ(), player.func_110138_aP(), foodLevel);
+        syncJumpFactor(player, multiplier);
         AttributeModifier existing = attribute.func_111127_a(MODIFIER_ID);
 
         if (multiplier >= 1.0D - EPSILON) {
@@ -82,6 +84,20 @@ public final class SimulatedExertionManager {
             attribute.func_188479_b(MODIFIER_ID);
         }
         attribute.func_111121_a(new AttributeModifier(MODIFIER_ID, MODIFIER_NAME, amount, OPERATION_MULTIPLY_TOTAL));
+    }
+
+    private static void syncJumpFactor(EntityPlayerMP player, double multiplier) {
+        float factor = (float) multiplier;
+        UUID id = player.func_110124_au();
+        Float previous = sentJumpFactors.get(id);
+        if (previous != null && Math.abs(previous.floatValue() - factor) <= EPSILON) {
+            return;
+        }
+        if (player.field_71135_a == null) {
+            return;
+        }
+        sentJumpFactors.put(id, Float.valueOf(factor));
+        SimulatedExertionMod.NETWORK.sendTo(new MsgJumpFactor(factor), player);
     }
 
     /** Slowly restores hunger while standing or walking, as long as not sprinting and not jumping. */
@@ -172,6 +188,7 @@ public final class SimulatedExertionManager {
             return;
         }
         regenAccumulators.remove(player.func_110124_au());
+        sentJumpFactors.remove(player.func_110124_au());
         IAttributeInstance attribute = player.func_110148_a(SharedMonsterAttributes.field_111263_d);
         if (attribute != null) {
             attribute.func_188479_b(MODIFIER_ID);

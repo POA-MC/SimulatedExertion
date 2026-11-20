@@ -6,7 +6,7 @@ mkdir -p "$WORK"
 rm -rf "$WORK/build/classes"
 mkdir -p "$WORK/build/classes"
 
-CP="/home/scottfoliage/simpleauth/dev/mc-deobf.jar:/home/scottfoliage/simpleauth/dev/forge-deobf.jar:/home/scottfoliage/poamc/mods/!mixinbooter-12.3.jar"
+CP="/home/scottfoliage/orienteering-build/client-deobf.jar:/home/scottfoliage/simpleauth/dev/mc-deobf.jar:/home/scottfoliage/simpleauth/dev/forge-deobf.jar:/home/scottfoliage/poamc/mods/!mixinbooter-12.3.jar"
 while IFS= read -r j; do
   CP="$CP:$j"
 done < <(find /home/scottfoliage/poamc/libraries -name '*.jar' | sort)
@@ -22,7 +22,7 @@ FMLCorePluginContainsFMLMod: true
 EOF
 
 cd "$WORK/build/classes"
-/usr/lib/jvm/temurin-8-jdk-amd64/bin/jar cfm "$WORK/build/SimulatedExertion-1.12.2-1.3.0.jar" "$WORK/build/MANIFEST.MF" .
+/usr/lib/jvm/temurin-8-jdk-amd64/bin/jar cfm "$WORK/build/SimulatedExertion-1.12.2-1.4.0.jar" "$WORK/build/MANIFEST.MF" .
 cd "$WORK/build"
-ls -lh SimulatedExertion-1.12.2-1.3.0.jar
-/usr/lib/jvm/temurin-8-jdk-amd64/bin/jar tf SimulatedExertion-1.12.2-1.3.0.jar
+ls -lh SimulatedExertion-1.12.2-1.4.0.jar
+/usr/lib/jvm/temurin-8-jdk-amd64/bin/jar tf SimulatedExertion-1.12.2-1.4.0.jar

@@ -2,8 +2,8 @@ package cn.foliagepeer.simulatedexertion.mixin;
 
 import java.util.Map;
 
+import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
 import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
-import org.spongepowered.asm.mixin.Mixins;
 
 public class SimulatedExertionMixinLoader implements IFMLLoadingPlugin {
     @Override
@@ -23,7 +23,16 @@ public class SimulatedExertionMixinLoader implements IFMLLoadingPlugin {
 
     @Override
     public void injectData(Map<String, Object> data) {
-        Mixins.addConfiguration("mixins.simulatedexertion.json");
+        if (!FMLLaunchHandler.side().isServer()) {
+            return;
+        }
+        try {
+            Class<?> mixins = Class.forName("org.spongepowered.asm.mixin.Mixins");
+            mixins.getMethod("addConfiguration", String.class)
+                    .invoke(null, "mixins.simulatedexertion.json");
+        } catch (Throwable t) {
+            System.err.println("[SimulatedExertion] MixinBooter/Mixin is unavailable: " + t);
+        }
     }
 
     @Override
