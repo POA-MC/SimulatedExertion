@@ -3,7 +3,7 @@ set -e
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 WORK=/home/scottfoliage/simulatedexertion-test
 SERVER=/home/scottfoliage/simulatedexertion-server
-MOD_JAR=/home/scottfoliage/simulatedexertion/build/SimulatedExertion-1.12.2-1.3.0.jar
+MOD_JAR=/home/scottfoliage/simulatedexertion/build/SimulatedExertion-1.12.2-1.4.0.jar
 
 mkdir -p "$WORK"
 cd "$WORK"
@@ -30,7 +30,15 @@ sed -e "s/^server-port=.*/server-port=25573/" -e "s/^level-name=.*/level-name=si
 cp "$MOD_JAR" mods/
 cp "$WORK/build/SimulatedExertionTest.jar" mods/
 cp /home/scottfoliage/poamc/mods/!mixinbooter-12.3.jar mods/
-cp /home/scottfoliage/poamc/config/VitalSpeed/settings.cfg config/VitalSpeed/settings.cfg
+cat > config/VitalSpeed/settings.cfg <<'EOF'
+# legacy VitalSpeed fixture for migration test
+a=-1.0
+b=2.0
+c=0.0
+regen=0.5
+decay=4.0
+jumpdecay=1.0
+EOF
 ls -l mods
 echo stop | timeout 300 /usr/lib/jvm/temurin-8-jdk-amd64/bin/java -Xms512M -Xmx1G -jar forge-1.12.2-14.23.5.2859.jar nogui > run.log 2>&1
 echo "EXIT=$?"

@@ -111,6 +111,25 @@ public class SimulatedExertionTest {
             tick(capEdge, 40);
             log("cap-edge food=" + capEdge.func_71024_bL().func_75116_a() + " (expected 20)");
 
+            // Airborne state must not change the movement attribute; jump impulse is applied client-side.
+            SimulatedExertionConfig.reset();
+            SimulatedExertionConfig.setRegenPerSecond(0.0D);
+            FakePlayer airSprint = player(world, "AirSprint");
+            IAttributeInstance airAttr = airSprint.func_110148_a(SharedMonsterAttributes.field_111263_d);
+            setStats(airSprint, 10.0F, 10);
+            airSprint.field_70122_E = false;
+            airSprint.func_70031_b(true);
+            tick(airSprint, 1);
+            double baseMultiplier = SimulatedExertionManager.combinedMultiplier(10.0F, 20.0F, 10);
+            AttributeModifier airMod = airAttr.func_111127_a(SimulatedExertionManager.MODIFIER_ID);
+            log("air-sprint modifier=" + (airMod == null ? "none" : airMod.func_111164_d())
+                    + " expected=" + (baseMultiplier - 1.0D));
+            airSprint.field_70122_E = true;
+            tick(airSprint, 1);
+            AttributeModifier landedMod = airAttr.func_111127_a(SimulatedExertionManager.MODIFIER_ID);
+            log("air-sprint-landed modifier=" + (landedMod == null ? "none" : landedMod.func_111164_d())
+                    + " expected=" + (baseMultiplier - 1.0D));
+
             // Mixin regression: all FoodStats exhaustion must be scaled by the configured multiplier.
             Field exhaustionField = ObfuscationReflectionHelper.findField(FoodStats.class, "field_75126_c");
             SimulatedExertionConfig.setDecayMultiplier(2.0D);
