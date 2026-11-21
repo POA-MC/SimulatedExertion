@@ -64,7 +64,7 @@ public class CommandSimulatedExertion implements ICommand {
                 reply(sender, TextFormatting.RED, "参数设置失败。");
                 return;
             }
-            SimulatedExertionMod.LOGGER.info("Admin " + sender.func_70005_c_()
+            SimulatedExertionShared.LOGGER.info("Admin " + sender.func_70005_c_()
                     + " set simulatedexertion a=" + a + " b=" + b + " c=" + c);
             reply(sender, TextFormatting.GREEN, "公式已更新（生命值与饥饿值共用，乘法叠加）："
                     + SimulatedExertionConfig.formula() + "（x=当前/最大值，y 限制 0~1）");
@@ -92,7 +92,7 @@ public class CommandSimulatedExertion implements ICommand {
                 reply(sender, TextFormatting.RED, "回复速率设置失败。");
                 return;
             }
-            SimulatedExertionMod.LOGGER.info("Admin " + sender.func_70005_c_()
+            SimulatedExertionShared.LOGGER.info("Admin " + sender.func_70005_c_()
                     + " set simulatedexertion regen=" + rate);
             reply(sender, TextFormatting.GREEN, "饥饿回复速率已设为 " + rate
                     + " 点/秒（站立或步行回复；疾跑、跳跃不回复）。");
@@ -123,7 +123,7 @@ public class CommandSimulatedExertion implements ICommand {
                 reply(sender, TextFormatting.RED, "消耗倍率设置失败。");
                 return;
             }
-            SimulatedExertionMod.LOGGER.info("Admin " + sender.func_70005_c_()
+            SimulatedExertionShared.LOGGER.info("Admin " + sender.func_70005_c_()
                     + " set simulatedexertion decay=" + multiplier);
             reply(sender, TextFormatting.GREEN, "饥饿消耗倍率已设为 " + multiplier
                     + "×（1=原版，>1 消耗更快，<1 更慢）。");
@@ -154,7 +154,7 @@ public class CommandSimulatedExertion implements ICommand {
                 reply(sender, TextFormatting.RED, "跳跃消耗倍率设置失败。");
                 return;
             }
-            SimulatedExertionMod.LOGGER.info("Admin " + sender.func_70005_c_()
+            SimulatedExertionShared.LOGGER.info("Admin " + sender.func_70005_c_()
                     + " set simulatedexertion jumpdecay=" + multiplier);
             reply(sender, TextFormatting.GREEN, "跳跃消耗倍率已设为 " + multiplier
                     + "×（在总消耗倍率基础上再乘；1=原版，>1 跳得更费饥饿）。");
@@ -182,7 +182,7 @@ public class CommandSimulatedExertion implements ICommand {
                 return;
             }
             SimulatedExertionConfig.reset();
-            SimulatedExertionMod.LOGGER.info("Admin " + sender.func_70005_c_() + " reset SimulatedExertion.");
+            SimulatedExertionShared.LOGGER.info("Admin " + sender.func_70005_c_() + " reset SimulatedExertion.");
             reply(sender, TextFormatting.GREEN, "已恢复默认：" + SimulatedExertionConfig.formula()
                     + "；回饿速率 " + SimulatedExertionConfig.DEFAULT_REGEN_PER_SECOND
                     + " 点/秒（站立/步行回复）；消耗倍率 "
