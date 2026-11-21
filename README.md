@@ -12,7 +12,7 @@ Minecraft Forge 1.12.2 双端 Mod。生命值和饥饿值通过同一条二次�
 
 - 服务端 jar：仅包含服务端功能（生命/饥饿速度逻辑、配置、指令和服务端 Mixin），不含客户端跳跃组件；需要 MixinBooter。
 - 客户端 jar：仅包含客户端跳跃组件（网络接收、跳跃倍率缓存和水平动量应用），不含服务端逻辑；不需要 MixinBooter。
-- Universal jar：同时包含服务端功能和客户端跳跃组件，用于单人模式；客户端需要 MixinBooter。
+- Universal jar：同时包含服务端功能和客户端跳跃组件，用于单人模式；使用 universal 时服务端和客户端都需要 MixinBooter。
 
 三种 jar 使用相同 modid 和 version。多人服务器使用 server/client 组合；单人模式使用 universal。FML 握手会拒绝未安装或版本不匹配的客户端。
 
