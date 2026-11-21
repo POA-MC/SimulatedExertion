@@ -8,12 +8,13 @@ Minecraft Forge 1.12.2 双端 Mod。生命值和饥饿值通过同一条二次�
 - **MixinBooter**（仅服务端需要）
 - Java 8（仅构建需要）
 
-这是双端 Mod，并拆分为两个构建产物：
+这是双端 Mod，并提供三种构建产物：
 
 - 服务端 jar：完整功能、配置、指令、服务端 Mixin，需要 MixinBooter。
 - 客户端 jar：只包含网络接收、跳跃倍率缓存和客户端水平动量应用，不需要 MixinBooter。
+- Universal jar：服务端完整逻辑加客户端跳跃处理，用于单人模式；客户端需要 MixinBooter。
 
-两个 jar 使用相同 modid 和 version，服务端与客户端必须分别安装对应产物；FML 握手会拒绝未安装或版本不匹配的客户端。
+三种 jar 使用相同 modid 和 version。多人服务器使用 server/client 组合；单人模式使用 universal。FML 握手会拒绝未安装或版本不匹配的客户端。
 
 ## 功能
 
@@ -70,9 +71,10 @@ jumpdecay=1.0
 ```text
 /home/scottfoliage/simulatedexertion/build/SimulatedExertion-1.12.2-1.4.0-server.jar
 /home/scottfoliage/simulatedexertion/build/SimulatedExertion-1.12.2-1.4.0-client.jar
+/home/scottfoliage/simulatedexertion/build/SimulatedExertion-1.12.2-1.4.0-universal.jar
 ```
 
-服务端安装 `server.jar`，客户端安装 `client.jar`，同一侧不要同时安装两个 jar。
+多人服务端安装 `server.jar`，多人客户端安装 `client.jar`；单人模式安装 `universal.jar`。同一侧不要同时安装多个同 modid 的 jar。
 
 ## 测试
 

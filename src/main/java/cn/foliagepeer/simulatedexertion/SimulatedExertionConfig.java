@@ -34,7 +34,7 @@ public final class SimulatedExertionConfig {
     public static synchronized void init(File configDir) {
         File dir = new File(configDir, "SimulatedExertion");
         if (!dir.exists() && !dir.mkdirs()) {
-            SimulatedExertionMod.LOGGER.warning("Could not create config directory: " + dir.getAbsolutePath());
+            SimulatedExertionShared.LOGGER.warning("Could not create config directory: " + dir.getAbsolutePath());
         }
         file = new File(dir, "settings.cfg");
 
@@ -63,7 +63,7 @@ public final class SimulatedExertionConfig {
             try (FileInputStream in = new FileInputStream(source)) {
                 props.load(in);
             } catch (IOException | IllegalArgumentException e) {
-                SimulatedExertionMod.LOGGER.warning("Failed to read SimulatedExertion config: " + e.getMessage());
+                SimulatedExertionShared.LOGGER.warning("Failed to read SimulatedExertion config: " + e.getMessage());
             }
             a = parseDouble(props, "a", DEFAULT_A);
             b = parseDouble(props, "b", DEFAULT_B);
@@ -74,12 +74,12 @@ public final class SimulatedExertionConfig {
             decayMultiplier = (float) clampDecay(parseDouble(props, "decay", DEFAULT_DECAY_MULTIPLIER));
             jumpDecayMultiplier = (float) clampJumpDecay(parseDouble(props, "jumpdecay", DEFAULT_JUMP_DECAY_MULTIPLIER));
             if (source != file) {
-                SimulatedExertionMod.LOGGER.info("Migrated coefficients from " + source.getAbsolutePath());
+                SimulatedExertionShared.LOGGER.info("Migrated coefficients from " + source.getAbsolutePath());
             }
         }
 
         save();
-        SimulatedExertionMod.LOGGER.info("SimulatedExertion formula: " + formula()
+        SimulatedExertionShared.LOGGER.info("SimulatedExertion formula: " + formula()
                 + "; hunger regen: " + regenPerSecond + " point(s)/second"
                 + "; hunger decay multiplier: " + decayMultiplier + "x"
                 + "; jump decay multiplier: " + jumpDecayMultiplier + "x");
@@ -120,7 +120,7 @@ public final class SimulatedExertionConfig {
         SimulatedExertionConfig.b = b;
         SimulatedExertionConfig.c = c;
         save();
-        SimulatedExertionMod.LOGGER.info("SimulatedExertion formula updated: " + formula());
+        SimulatedExertionShared.LOGGER.info("SimulatedExertion formula updated: " + formula());
         return true;
     }
 
@@ -130,7 +130,7 @@ public final class SimulatedExertionConfig {
         }
         regenPerSecond = value;
         save();
-        SimulatedExertionMod.LOGGER.info("SimulatedExertion hunger regen updated: " + value + " point(s)/second");
+        SimulatedExertionShared.LOGGER.info("SimulatedExertion hunger regen updated: " + value + " point(s)/second");
         return true;
     }
 
@@ -140,7 +140,7 @@ public final class SimulatedExertionConfig {
         }
         decayMultiplier = (float) value;
         save();
-        SimulatedExertionMod.LOGGER.info("SimulatedExertion hunger decay multiplier updated: " + value + "x");
+        SimulatedExertionShared.LOGGER.info("SimulatedExertion hunger decay multiplier updated: " + value + "x");
         return true;
     }
 
@@ -150,7 +150,7 @@ public final class SimulatedExertionConfig {
         }
         jumpDecayMultiplier = (float) value;
         save();
-        SimulatedExertionMod.LOGGER.info("SimulatedExertion jump decay multiplier updated: " + value + "x");
+        SimulatedExertionShared.LOGGER.info("SimulatedExertion jump decay multiplier updated: " + value + "x");
         return true;
     }
 
@@ -162,7 +162,7 @@ public final class SimulatedExertionConfig {
         decayMultiplier = (float) DEFAULT_DECAY_MULTIPLIER;
         jumpDecayMultiplier = (float) DEFAULT_JUMP_DECAY_MULTIPLIER;
         save();
-        SimulatedExertionMod.LOGGER.info("SimulatedExertion reset: " + formula()
+        SimulatedExertionShared.LOGGER.info("SimulatedExertion reset: " + formula()
                 + "; hunger regen: " + regenPerSecond + " point(s)/second"
                 + "; hunger decay multiplier: " + decayMultiplier + "x"
                 + "; jump decay multiplier: " + jumpDecayMultiplier + "x");
@@ -182,7 +182,7 @@ public final class SimulatedExertionConfig {
         try (FileOutputStream out = new FileOutputStream(file)) {
             props.store(out, "SimulatedExertion: y = a*x^2 + b*x + c; x = current/max (health or food/20); y clamped to [0,1]; regen = hunger points per second while standing/walking (not sprinting, not jumping); decay = exhaustion multiplier (1 = vanilla, >1 = faster hunger loss); jumpdecay = extra multiplier for jump exhaustion on top of decay");
         } catch (IOException e) {
-            SimulatedExertionMod.LOGGER.warning("Failed to save SimulatedExertion config: " + e.getMessage());
+            SimulatedExertionShared.LOGGER.warning("Failed to save SimulatedExertion config: " + e.getMessage());
         }
     }
 

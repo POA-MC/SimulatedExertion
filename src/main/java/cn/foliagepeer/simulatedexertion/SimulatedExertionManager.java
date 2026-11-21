@@ -97,7 +97,7 @@ public final class SimulatedExertionManager {
             return;
         }
         sentJumpFactors.put(id, Float.valueOf(factor));
-        SimulatedExertionMod.NETWORK.sendTo(new MsgJumpFactor(factor), player);
+        SimulatedExertionShared.NETWORK.sendTo(new MsgJumpFactor(factor), player);
     }
 
     /** Slowly restores hunger while standing or walking, as long as not sprinting and not jumping. */
