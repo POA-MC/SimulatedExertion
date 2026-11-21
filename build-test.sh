@@ -3,7 +3,7 @@ set -e
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 WORK=/home/scottfoliage/simulatedexertion-test
 SERVER=/home/scottfoliage/simulatedexertion-server
-MOD_JAR=/home/scottfoliage/simulatedexertion/build/SimulatedExertion-1.12.2-1.4.0.jar
+MOD_JAR=/home/scottfoliage/simulatedexertion/build/SimulatedExertion-1.12.2-1.4.0-server.jar
 
 mkdir -p "$WORK"
 cd "$WORK"
