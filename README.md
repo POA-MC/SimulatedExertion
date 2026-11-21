@@ -5,14 +5,14 @@ Minecraft Forge 1.12.2 双端 Mod。生命值和饥饿值通过同一条二次�
 ## 前置
 
 - Minecraft Forge 1.12.2
-- **MixinBooter**（仅服务端需要）
+- **MixinBooter**（服务端 jar 需要；universal 在服务端和客户端都需要；客户端 jar 不需要）
 - Java 8（仅构建需要）
 
 这是双端 Mod，并提供三种构建产物：
 
-- 服务端 jar：完整功能、配置、指令、服务端 Mixin，需要 MixinBooter。
-- 客户端 jar：只包含网络接收、跳跃倍率缓存和客户端水平动量应用，不需要 MixinBooter。
-- Universal jar：服务端完整逻辑加客户端跳跃处理，用于单人模式；客户端需要 MixinBooter。
+- 服务端 jar：仅包含服务端功能（生命/饥饿速度逻辑、配置、指令和服务端 Mixin），不含客户端跳跃组件；需要 MixinBooter。
+- 客户端 jar：仅包含客户端跳跃组件（网络接收、跳跃倍率缓存和水平动量应用），不含服务端逻辑；不需要 MixinBooter。
+- Universal jar：同时包含服务端功能和客户端跳跃组件，用于单人模式；使用 universal 时服务端和客户端都需要 MixinBooter。
 
 三种 jar 使用相同 modid 和 version。多人服务器使用 server/client 组合；单人模式使用 universal。FML 握手会拒绝未安装或版本不匹配的客户端。
 
@@ -22,7 +22,7 @@ Minecraft Forge 1.12.2 双端 Mod。生命值和饥饿值通过同一条二次�
 - 默认公式 `y = -x² + 2x`，结果限制在 0 到 1。
 - 站立或普通步行时缓慢回复饥饿；疾跑、跳跃/空中、骑马、鞘翅和创造飞行时不回复。
 - 可调整总饥饿消耗倍率，以及额外的跳跃消耗倍率。
-- 疾跑跳跃时，服务端根据生命/饥饿计算最终倍率并发送，客户端只把该倍率应用到跳跃时的水平动量上；不再切换空中移动速度属性，因此不会反复改变 FOV。
+- 疾跑跳跃时，服务端根据生命/饥饿计算跳跃倍率并发送，客户端只把该倍率应用到跳跃时的水平动量上。
 - 配置和指令修改会持久化到 `config/SimulatedExertion/settings.cfg`。
 - 首次运行时自动迁移旧 `config/VitalSpeed/settings.cfg` 或 `config/HealthSpeed/settings.cfg`。
 
@@ -66,7 +66,7 @@ jumpdecay=1.0
 ./build-mod.sh
 ```
 
-输出两个文件：
+输出三个文件：
 
 ```text
 /home/scottfoliage/simulatedexertion/build/SimulatedExertion-1.12.2-1.4.0-server.jar
