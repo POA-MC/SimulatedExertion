@@ -1,5 +1,6 @@
 build/
 .gradle/
+.kotlin/
 out/
 run/
 logs/
@@ -12,3 +13,4 @@ config/
 .vscode/
 .DS_Store
 Thumbs.db
+.dup-detector/

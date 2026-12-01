@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[66,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="simulatedexertion"
+version="${version}"
+displayName="SimulatedExertion"
+authors="ScottSgevor"
+description='''A lightweight survival mod built around simulated exertion and player action feedback.'''
+
+[[dependencies.simulatedexertion]]
+    modId="forge"
+    mandatory=true
+    versionRange="[66,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.simulatedexertion]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[26.3,26.4)"
+    ordering="NONE"
+    side="BOTH"
