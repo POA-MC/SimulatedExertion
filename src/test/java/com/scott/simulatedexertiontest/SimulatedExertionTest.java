@@ -7,10 +7,8 @@ import java.util.List;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
-
 import cn.foliagepeer.simulatedexertion.SimulatedExertionConfig;
 import cn.foliagepeer.simulatedexertion.SimulatedExertionManager;
-
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;

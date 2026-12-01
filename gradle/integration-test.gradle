@@ -1,3 +1,5 @@
+import java.time.Duration
+
 configurations { forgeInstaller }
 dependencies {
     forgeInstaller "net.minecraftforge:forge:${forgeVersion}:installer@jar"
@@ -39,11 +41,11 @@ tasks.register('integrationTest', JavaExec) {
     mainClass.set('net.minecraftforge.fml.relauncher.ServerLaunchWrapper')
     args 'nogui'
     maxHeapSize = '1G'
-    timeout = java.time.Duration.ofMinutes(5)
+    timeout = Duration.ofMinutes(5)
     standardInput = new ByteArrayInputStream('stop\n'.getBytes('UTF-8'))
     doFirst {
         new File(testServerDir, 'server.properties').text =
-            'server-ip=127.0.0.1\nserver-port=25573\nlevel-name=simulatedtest_world\n'
+                'server-ip=127.0.0.1\nserver-port=25573\nlevel-name=simulatedtest_world\n'
         delete new File(testServerDir, 'config/SimulatedExertion/settings.cfg')
         def legacyConfig = new File(testServerDir, 'config/VitalSpeed/settings.cfg')
         legacyConfig.parentFile.mkdirs()

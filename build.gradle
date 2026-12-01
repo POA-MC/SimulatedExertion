@@ -15,8 +15,9 @@ idea.module.downloadSources = true
 
 group = 'cn.foliagepeer.simulatedexertion'
 version = '1.4.0'
-ext.minecraftVersion = '1.12.2'
-ext.forgeVersion = "${minecraftVersion}-14.23.5.2859"
+def minecraftVersion = '1.12.2'
+ext.minecraftVersion = minecraftVersion
+ext.forgeVersion = minecraftVersion + '-14.23.5.2859'
 def corePlugin = 'cn.foliagepeer.simulatedexertion.mixin.SimulatedExertion'
 java.toolchain.languageVersion = JavaLanguageVersion.of(8)
 
@@ -41,10 +42,10 @@ minecraft {
             property 'mixin.env.refMapRemappingFile', '{mcp_to_srg}'
         }
         client {
-            workingDirectory project.file('run/client')
+            workingDirectory file('run/client')
         }
         server {
-            workingDirectory project.file('run/server')
+            workingDirectory file('run/server')
             args 'nogui'
         }
     }
@@ -78,7 +79,7 @@ if (System.getProperty('os.name') == 'Mac OS X' && System.getProperty('os.arch')
     repositories.ivy {
         url = 'https://github.com/MinecraftMachina/Java-Objective-C-Bridge/releases/download'
         patternLayout { artifact '[revision]/java-objc-bridge-1.1.jar' }
-        metadataSources { artifact() }
+        metadataSources { sources -> sources.artifact() }
         content { includeVersion 'ca.weblite', 'java-objc-bridge', '1.1.0-mmachina.1' }
     }
     def macNatives = configurations.create('macArmNatives')
@@ -139,7 +140,7 @@ tasks.withType(Jar).configureEach {
 jar {
     archiveClassifier.set('universal')
     manifest.attributes('FMLCorePlugin': corePlugin + 'UniversalMixinLoader',
-                        'FMLCorePluginContainsFMLMod': 'true')
+            'FMLCorePluginContainsFMLMod': 'true')
     finalizedBy 'reobfJar'
 }
 
@@ -151,7 +152,7 @@ tasks.register('serverJar', Jar) {
     }
     from sourceSets.server.output
     manifest.attributes('FMLCorePlugin': corePlugin + 'MixinLoader',
-                        'FMLCorePluginContainsFMLMod': 'true')
+            'FMLCorePluginContainsFMLMod': 'true')
     finalizedBy 'reobfServerJar'
 }
 

@@ -60,10 +60,9 @@ jumpdecay=1.0
 
 ## 构建与开发
 
-在项目根目录使用 Gradle Wrapper。macOS 上可以用 `java_home` 选择已安装的 JDK 8。
+在项目根目录使用 Gradle Wrapper。
 
 ```bash
-export JAVA_HOME="$(/usr/libexec/java_home -v 1.8)"  # macOS
 ./gradlew clean build
 ```
 
@@ -88,5 +87,3 @@ SimulatedExertion-1.12.2-1.4.0-universal.jar
 ```bash
 ./gradlew integrationTest
 ```
-
-服务端日志位于 `run/integration-test/logs/latest.log`。`./build-mod.sh` 和 `./build-test.sh` 也可以继续使用，两者分别调用 Gradle 的 `build` 和 `integrationTest` 任务。

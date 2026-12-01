@@ -1,15 +1,15 @@
 package cn.foliagepeer.simulatedexertion;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.FoodStats;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 public final class SimulatedExertionManager {
     public static final UUID MODIFIER_ID = UUID.fromString("3f6a2c48-9d1b-4e7a-b8c3-5d2e6f7a8b9c");
@@ -19,13 +19,15 @@ public final class SimulatedExertionManager {
     private static final String MODIFIER_NAME = "simulatedexertion_penalty";
     private static final int OPERATION_MULTIPLY_TOTAL = 2;
     private static final double EPSILON = 1.0E-4D;
-    private static final Map<UUID, Double> regenAccumulators = new HashMap<UUID, Double>();
-    private static final Map<UUID, Float> sentJumpFactors = new HashMap<UUID, Float>();
+    private static final Map<UUID, Double> regenAccumulators = new HashMap<>();
+    private static final Map<UUID, Float> sentJumpFactors = new HashMap<>();
 
     private SimulatedExertionManager() {
     }
 
-    /** Same quadratic curve for both health and hunger; result clamped to [0,1]. */
+    /**
+     * Same quadratic curve for both health and hunger; result clamped to [0,1].
+     */
     public static double curve(double x) {
         if (x < 0.0D) {
             x = 0.0D;
@@ -36,11 +38,11 @@ public final class SimulatedExertionManager {
         if (!Double.isFinite(y) || y <= 0.0D) {
             return 0.0D;
         }
-        return y >= 1.0D ? 1.0D : y;
+        return Math.min(y, 1.0D);
     }
 
     public static double healthMultiplier(float health, float maxHealth) {
-        if (!(maxHealth > 0.0F) || Float.isNaN(maxHealth) || Float.isInfinite(maxHealth)) {
+        if (!Float.isFinite(maxHealth) || maxHealth <= 0.0F) {
             return 1.0D;
         }
         return curve((double) health / (double) maxHealth);
@@ -50,7 +52,9 @@ public final class SimulatedExertionManager {
         return curve(foodLevel / MAX_FOOD);
     }
 
-    /** Health and hunger penalties are multiplied together. */
+    /**
+     * Health and hunger penalties are multiplied together.
+     */
     public static double combinedMultiplier(float health, float maxHealth, int foodLevel) {
         return healthMultiplier(health, maxHealth) * hungerMultiplier(foodLevel);
     }
@@ -60,11 +64,8 @@ public final class SimulatedExertionManager {
             return;
         }
         IAttributeInstance attribute = player.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
-        if (attribute == null) {
-            return;
-        }
         FoodStats foodStats = player.getFoodStats();
-        int foodLevel = foodStats == null ? 20 : foodStats.getFoodLevel();
+        int foodLevel = foodStats.getFoodLevel();
         double multiplier = combinedMultiplier(player.getHealth(), player.getMaxHealth(), foodLevel);
         syncJumpFactor(player, multiplier);
         AttributeModifier existing = attribute.getModifier(MODIFIER_ID);
@@ -90,25 +91,24 @@ public final class SimulatedExertionManager {
         float factor = (float) multiplier;
         UUID id = player.getUniqueID();
         Float previous = sentJumpFactors.get(id);
-        if (previous != null && Math.abs(previous.floatValue() - factor) <= EPSILON) {
+        if (previous != null && Math.abs(previous - factor) <= EPSILON) {
             return;
         }
         if (player.connection == null) {
             return;
         }
-        sentJumpFactors.put(id, Float.valueOf(factor));
+        sentJumpFactors.put(id, factor);
         SimulatedExertionShared.NETWORK.sendTo(new MsgJumpFactor(factor), player);
     }
 
-    /** Slowly restores hunger while standing or walking, as long as not sprinting and not jumping. */
+    /**
+     * Slowly restores hunger while standing or walking, as long as not sprinting and not jumping.
+     */
     public static void regenerateHunger(EntityPlayerMP player) {
         if (player == null || !player.isEntityAlive()) {
             return;
         }
         FoodStats foodStats = player.getFoodStats();
-        if (foodStats == null) {
-            return;
-        }
         int foodLevel = foodStats.getFoodLevel();
         UUID id = player.getUniqueID();
         if (foodLevel >= MAX_FOOD_LEVEL) {
@@ -121,7 +121,7 @@ public final class SimulatedExertionManager {
         }
 
         Double stored = regenAccumulators.get(id);
-        double accumulated = (stored == null ? 0.0D : stored.doubleValue()) + rate / 20.0D;
+        double accumulated = (stored == null ? 0.0D : stored) + rate / 20.0D;
         int points = (int) Math.floor(accumulated + 1.0E-9D);
         if (points > 0) {
             accumulated -= points;
@@ -135,7 +135,7 @@ public final class SimulatedExertionManager {
             }
         }
         if (accumulated > EPSILON) {
-            regenAccumulators.put(id, Double.valueOf(accumulated));
+            regenAccumulators.put(id, accumulated);
         } else {
             regenAccumulators.remove(id);
         }
@@ -154,33 +154,17 @@ public final class SimulatedExertionManager {
             return;
         }
         FoodStats foodStats = player.getFoodStats();
-        if (foodStats == null) {
-            return;
-        }
         float vanilla = player.isSprinting() ? 0.2F : 0.05F;
         foodStats.addExhaustion((multiplier - 1.0F) * vanilla);
     }
 
     private static boolean canRegenerate(EntityPlayerMP player) {
-        if (!player.onGround) {
-            return false;
-        }
-        if (player.isSprinting()) {
-            return false;
-        }
-        if (player.isSpectator()) {
-            return false;
-        }
-        if (player.isRiding()) {
-            return false;
-        }
-        if (player.isElytraFlying()) {
-            return false;
-        }
-        if (player.capabilities != null && player.capabilities.isFlying) {
-            return false;
-        }
-        return true;
+        return player.onGround
+                && !player.isSprinting()
+                && !player.isSpectator()
+                && !player.isRiding()
+                && !player.isElytraFlying()
+                && !player.capabilities.isFlying;
     }
 
     public static void remove(EntityPlayerMP player) {
@@ -190,13 +174,6 @@ public final class SimulatedExertionManager {
         regenAccumulators.remove(player.getUniqueID());
         sentJumpFactors.remove(player.getUniqueID());
         IAttributeInstance attribute = player.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
-        if (attribute != null) {
-            attribute.removeModifier(MODIFIER_ID);
-        }
-    }
-
-    public static double movementSpeed(EntityPlayerMP player) {
-        IAttributeInstance attribute = player.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
-        return attribute == null ? 0.0D : attribute.getAttributeValue();
+        attribute.removeModifier(MODIFIER_ID);
     }
 }
