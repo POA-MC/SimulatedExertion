@@ -1,9 +1,11 @@
 build/
+.gradle/
 out/
 run/
 logs/
 config/
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 *.class
 .idea/
 *.iml

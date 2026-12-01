@@ -59,41 +59,41 @@ public final class SimulatedExertionManager {
         if (player == null) {
             return;
         }
-        IAttributeInstance attribute = player.func_110148_a(SharedMonsterAttributes.field_111263_d);
+        IAttributeInstance attribute = player.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
         if (attribute == null) {
             return;
         }
-        FoodStats foodStats = player.func_71024_bL();
-        int foodLevel = foodStats == null ? 20 : foodStats.func_75116_a();
-        double multiplier = combinedMultiplier(player.func_110143_aJ(), player.func_110138_aP(), foodLevel);
+        FoodStats foodStats = player.getFoodStats();
+        int foodLevel = foodStats == null ? 20 : foodStats.getFoodLevel();
+        double multiplier = combinedMultiplier(player.getHealth(), player.getMaxHealth(), foodLevel);
         syncJumpFactor(player, multiplier);
-        AttributeModifier existing = attribute.func_111127_a(MODIFIER_ID);
+        AttributeModifier existing = attribute.getModifier(MODIFIER_ID);
 
         if (multiplier >= 1.0D - EPSILON) {
             if (existing != null) {
-                attribute.func_188479_b(MODIFIER_ID);
+                attribute.removeModifier(MODIFIER_ID);
             }
             return;
         }
 
         double amount = multiplier - 1.0D;
-        if (existing != null && Math.abs(existing.func_111164_d() - amount) < EPSILON) {
+        if (existing != null && Math.abs(existing.getAmount() - amount) < EPSILON) {
             return;
         }
         if (existing != null) {
-            attribute.func_188479_b(MODIFIER_ID);
+            attribute.removeModifier(MODIFIER_ID);
         }
-        attribute.func_111121_a(new AttributeModifier(MODIFIER_ID, MODIFIER_NAME, amount, OPERATION_MULTIPLY_TOTAL));
+        attribute.applyModifier(new AttributeModifier(MODIFIER_ID, MODIFIER_NAME, amount, OPERATION_MULTIPLY_TOTAL));
     }
 
     private static void syncJumpFactor(EntityPlayerMP player, double multiplier) {
         float factor = (float) multiplier;
-        UUID id = player.func_110124_au();
+        UUID id = player.getUniqueID();
         Float previous = sentJumpFactors.get(id);
         if (previous != null && Math.abs(previous.floatValue() - factor) <= EPSILON) {
             return;
         }
-        if (player.field_71135_a == null) {
+        if (player.connection == null) {
             return;
         }
         sentJumpFactors.put(id, Float.valueOf(factor));
@@ -102,15 +102,15 @@ public final class SimulatedExertionManager {
 
     /** Slowly restores hunger while standing or walking, as long as not sprinting and not jumping. */
     public static void regenerateHunger(EntityPlayerMP player) {
-        if (player == null || !player.func_70089_S()) {
+        if (player == null || !player.isEntityAlive()) {
             return;
         }
-        FoodStats foodStats = player.func_71024_bL();
+        FoodStats foodStats = player.getFoodStats();
         if (foodStats == null) {
             return;
         }
-        int foodLevel = foodStats.func_75116_a();
-        UUID id = player.func_110124_au();
+        int foodLevel = foodStats.getFoodLevel();
+        UUID id = player.getUniqueID();
         if (foodLevel >= MAX_FOOD_LEVEL) {
             regenAccumulators.remove(id);
             return;
@@ -128,9 +128,9 @@ public final class SimulatedExertionManager {
             int missing = MAX_FOOD_LEVEL - foodLevel;
             int add = Math.min(points, missing);
             if (add > 0) {
-                foodStats.func_75122_a(add, 0.0F);
-                if (foodStats.func_75116_a() > MAX_FOOD_LEVEL) {
-                    foodStats.func_75114_a(MAX_FOOD_LEVEL);
+                foodStats.addStats(add, 0.0F);
+                if (foodStats.getFoodLevel() > MAX_FOOD_LEVEL) {
+                    foodStats.setFoodLevel(MAX_FOOD_LEVEL);
                 }
             }
         }
@@ -146,38 +146,38 @@ public final class SimulatedExertionManager {
      * Add only the difference above 1x so the global decay multiplier remains independent.
      */
     public static void addJumpExtraExhaustion(EntityPlayer player) {
-        if (player == null || player.field_70170_p == null || player.field_70170_p.field_72995_K) {
+        if (player == null || player.world == null || player.world.isRemote) {
             return;
         }
         float multiplier = SimulatedExertionConfig.getJumpDecayMultiplier();
         if (multiplier <= 1.0F) {
             return;
         }
-        FoodStats foodStats = player.func_71024_bL();
+        FoodStats foodStats = player.getFoodStats();
         if (foodStats == null) {
             return;
         }
-        float vanilla = player.func_70051_ag() ? 0.2F : 0.05F;
-        foodStats.func_75113_a((multiplier - 1.0F) * vanilla);
+        float vanilla = player.isSprinting() ? 0.2F : 0.05F;
+        foodStats.addExhaustion((multiplier - 1.0F) * vanilla);
     }
 
     private static boolean canRegenerate(EntityPlayerMP player) {
-        if (!player.field_70122_E) {
+        if (!player.onGround) {
             return false;
         }
-        if (player.func_70051_ag()) {
+        if (player.isSprinting()) {
             return false;
         }
-        if (player.func_175149_v()) {
+        if (player.isSpectator()) {
             return false;
         }
-        if (player.func_184218_aH()) {
+        if (player.isRiding()) {
             return false;
         }
-        if (player.func_184613_cA()) {
+        if (player.isElytraFlying()) {
             return false;
         }
-        if (player.field_71075_bZ != null && player.field_71075_bZ.field_75100_b) {
+        if (player.capabilities != null && player.capabilities.isFlying) {
             return false;
         }
         return true;
@@ -187,16 +187,16 @@ public final class SimulatedExertionManager {
         if (player == null) {
             return;
         }
-        regenAccumulators.remove(player.func_110124_au());
-        sentJumpFactors.remove(player.func_110124_au());
-        IAttributeInstance attribute = player.func_110148_a(SharedMonsterAttributes.field_111263_d);
+        regenAccumulators.remove(player.getUniqueID());
+        sentJumpFactors.remove(player.getUniqueID());
+        IAttributeInstance attribute = player.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
         if (attribute != null) {
-            attribute.func_188479_b(MODIFIER_ID);
+            attribute.removeModifier(MODIFIER_ID);
         }
     }
 
     public static double movementSpeed(EntityPlayerMP player) {
-        IAttributeInstance attribute = player.func_110148_a(SharedMonsterAttributes.field_111263_d);
-        return attribute == null ? 0.0D : attribute.func_111126_e();
+        IAttributeInstance attribute = player.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
+        return attribute == null ? 0.0D : attribute.getAttributeValue();
     }
 }

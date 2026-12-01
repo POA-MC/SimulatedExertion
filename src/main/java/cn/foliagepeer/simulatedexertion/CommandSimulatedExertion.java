@@ -16,24 +16,24 @@ public class CommandSimulatedExertion implements ICommand {
     private static final String[] SUBCOMMANDS = new String[]{"set", "regen", "decay", "jumpdecay", "get", "reset"};
 
     @Override
-    public String func_71517_b() {
+    public String getName() {
         return "simulatedexertion";
     }
 
     @Override
-    public String func_71518_a(ICommandSender sender) {
+    public String getUsage(ICommandSender sender) {
         return "/simulatedexertion <set <a> <b> [c] | regen <点/秒> | decay <倍率> | jumpdecay <倍率> | get | reset>";
     }
 
     @Override
-    public List<String> func_71514_a() {
+    public List<String> getAliases() {
         return Collections.emptyList();
     }
 
     @Override
-    public void func_184881_a(MinecraftServer server, ICommandSender sender, String[] args) {
+    public void execute(MinecraftServer server, ICommandSender sender, String[] args) {
         if (args.length < 1) {
-            reply(sender, TextFormatting.RED, "用法：" + func_71518_a(sender));
+            reply(sender, TextFormatting.RED, "用法：" + getUsage(sender));
             return;
         }
         String sub = args[0].toLowerCase(Locale.ROOT);
@@ -64,7 +64,7 @@ public class CommandSimulatedExertion implements ICommand {
                 reply(sender, TextFormatting.RED, "参数设置失败。");
                 return;
             }
-            SimulatedExertionShared.LOGGER.info("Admin " + sender.func_70005_c_()
+            SimulatedExertionShared.LOGGER.info("Admin " + sender.getName()
                     + " set simulatedexertion a=" + a + " b=" + b + " c=" + c);
             reply(sender, TextFormatting.GREEN, "公式已更新（生命值与饥饿值共用，乘法叠加）："
                     + SimulatedExertionConfig.formula() + "（x=当前/最大值，y 限制 0~1）");
@@ -92,7 +92,7 @@ public class CommandSimulatedExertion implements ICommand {
                 reply(sender, TextFormatting.RED, "回复速率设置失败。");
                 return;
             }
-            SimulatedExertionShared.LOGGER.info("Admin " + sender.func_70005_c_()
+            SimulatedExertionShared.LOGGER.info("Admin " + sender.getName()
                     + " set simulatedexertion regen=" + rate);
             reply(sender, TextFormatting.GREEN, "饥饿回复速率已设为 " + rate
                     + " 点/秒（站立或步行回复；疾跑、跳跃不回复）。");
@@ -123,7 +123,7 @@ public class CommandSimulatedExertion implements ICommand {
                 reply(sender, TextFormatting.RED, "消耗倍率设置失败。");
                 return;
             }
-            SimulatedExertionShared.LOGGER.info("Admin " + sender.func_70005_c_()
+            SimulatedExertionShared.LOGGER.info("Admin " + sender.getName()
                     + " set simulatedexertion decay=" + multiplier);
             reply(sender, TextFormatting.GREEN, "饥饿消耗倍率已设为 " + multiplier
                     + "×（1=原版，>1 消耗更快，<1 更慢）。");
@@ -154,7 +154,7 @@ public class CommandSimulatedExertion implements ICommand {
                 reply(sender, TextFormatting.RED, "跳跃消耗倍率设置失败。");
                 return;
             }
-            SimulatedExertionShared.LOGGER.info("Admin " + sender.func_70005_c_()
+            SimulatedExertionShared.LOGGER.info("Admin " + sender.getName()
                     + " set simulatedexertion jumpdecay=" + multiplier);
             reply(sender, TextFormatting.GREEN, "跳跃消耗倍率已设为 " + multiplier
                     + "×（在总消耗倍率基础上再乘；1=原版，>1 跳得更费饥饿）。");
@@ -182,7 +182,7 @@ public class CommandSimulatedExertion implements ICommand {
                 return;
             }
             SimulatedExertionConfig.reset();
-            SimulatedExertionShared.LOGGER.info("Admin " + sender.func_70005_c_() + " reset SimulatedExertion.");
+            SimulatedExertionShared.LOGGER.info("Admin " + sender.getName() + " reset SimulatedExertion.");
             reply(sender, TextFormatting.GREEN, "已恢复默认：" + SimulatedExertionConfig.formula()
                     + "；回饿速率 " + SimulatedExertionConfig.DEFAULT_REGEN_PER_SECOND
                     + " 点/秒（站立/步行回复）；消耗倍率 "
@@ -191,21 +191,21 @@ public class CommandSimulatedExertion implements ICommand {
             return;
         }
 
-        reply(sender, TextFormatting.RED, "用法：" + func_71518_a(sender));
+        reply(sender, TextFormatting.RED, "用法：" + getUsage(sender));
     }
 
     private static void reply(ICommandSender sender, TextFormatting color, String message) {
-        sender.func_145747_a(new TextComponentString(TextFormatting.AQUA + "[SimulatedExertion] "
+        sender.sendMessage(new TextComponentString(TextFormatting.AQUA + "[SimulatedExertion] "
                 + TextFormatting.RESET + color + message));
     }
 
     @Override
-    public boolean func_184882_a(MinecraftServer server, ICommandSender sender) {
-        return sender.func_70003_b(4, "simulatedexertion");
+    public boolean checkPermission(MinecraftServer server, ICommandSender sender) {
+        return sender.canUseCommand(4, "simulatedexertion");
     }
 
     @Override
-    public List<String> func_184883_a(MinecraftServer server, ICommandSender sender, String[] args, BlockPos targetPos) {
+    public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args, BlockPos targetPos) {
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
             List<String> result = new ArrayList<String>();
@@ -220,12 +220,12 @@ public class CommandSimulatedExertion implements ICommand {
     }
 
     @Override
-    public boolean func_82358_a(String[] args, int index) {
+    public boolean isUsernameIndex(String[] args, int index) {
         return false;
     }
 
     @Override
     public int compareTo(ICommand other) {
-        return func_71517_b().compareTo(other.func_71517_b());
+        return getName().compareTo(other.getName());
     }
 }

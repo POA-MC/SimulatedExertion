@@ -11,7 +11,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class MsgJumpFactorHandler implements IMessageHandler<MsgJumpFactor, IMessage> {
     @Override
     public IMessage onMessage(final MsgJumpFactor message, MessageContext ctx) {
-        Minecraft.func_71410_x().func_152344_a(new Runnable() {
+        Minecraft.getMinecraft().addScheduledTask(new Runnable() {
             @Override
             public void run() {
                 ClientJumpFactor.set(message.getFactor());

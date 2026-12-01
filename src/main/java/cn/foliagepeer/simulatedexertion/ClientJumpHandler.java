@@ -18,26 +18,26 @@ public final class ClientJumpHandler {
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
-        EntityPlayerSP player = Minecraft.func_71410_x().field_71439_g;
+        EntityPlayerSP player = Minecraft.getMinecraft().player;
         if (player == null) {
             wasOnGround = false;
             return;
         }
         if (event.phase == TickEvent.Phase.START) {
-            wasOnGround = player.field_70122_E;
+            wasOnGround = player.onGround;
             return;
         }
-        if (!wasOnGround || player.field_70122_E || player.field_70181_x <= 0.0D
-                || !player.func_70051_ag()
-                || player.func_70090_H() || player.func_180799_ab()
-                || player.func_184218_aH() || player.func_184613_cA()) {
+        if (!wasOnGround || player.onGround || player.motionY <= 0.0D
+                || !player.isSprinting()
+                || player.isInWater() || player.isInLava()
+                || player.isRiding() || player.isElytraFlying()) {
             return;
         }
         float factor = ClientJumpFactor.get();
         if (factor <= 0.0F || factor >= 1.0F) {
             return;
         }
-        player.field_70159_w *= factor;
-        player.field_70179_y *= factor;
+        player.motionX *= factor;
+        player.motionZ *= factor;
     }
 }
