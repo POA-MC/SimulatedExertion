@@ -2,6 +2,8 @@
 
 Minecraft Forge 1.12.2 双端 Mod。生命值和饥饿值通过同一条二次曲线影响移动速度，两者乘法叠加；同时提供饥饿回复、饥饿消耗倍率和跳跃消耗倍率。
 
+> Minecraft **26.3** 版本（支持 **Fabric** 与 **Forge**）请查看 [`26.3`](https://github.com/POA-MC/SimulatedExertion/tree/26.3) 分支。
+
 ## 前置
 
 - Minecraft Forge 1.12.2
