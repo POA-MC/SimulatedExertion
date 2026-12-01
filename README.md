@@ -6,7 +6,7 @@ Minecraft Forge 1.12.2 双端 Mod。生命值和饥饿值通过同一条二次�
 
 - Minecraft Forge 1.12.2
 - **MixinBooter**（服务端 jar 需要；universal 在服务端和客户端都需要；客户端 jar 不需要）
-- Java 8（仅构建需要）
+- JDK 8（开发和构建）
 
 这是双端 Mod，并提供三种构建产物：
 
@@ -58,31 +58,32 @@ decay=1.0
 jumpdecay=1.0
 ```
 
-## 构建
+## 构建与开发
 
-需要 Java 8 和 MixinBooter 的开发环境：
+在项目根目录使用 Gradle Wrapper。
 
 ```bash
-./build-mod.sh
+./gradlew clean build
 ```
 
-输出三个文件：
+Windows 使用 `gradlew.bat clean build`。首次构建会下载 Gradle、Forge、MixinBooter 和映射。三个发行包位于 `build/libs/`。
 
 ```text
-/home/scottfoliage/simulatedexertion/build/SimulatedExertion-1.12.2-1.4.0-server.jar
-/home/scottfoliage/simulatedexertion/build/SimulatedExertion-1.12.2-1.4.0-client.jar
-/home/scottfoliage/simulatedexertion/build/SimulatedExertion-1.12.2-1.4.0-universal.jar
+SimulatedExertion-1.12.2-1.4.0-server.jar
+SimulatedExertion-1.12.2-1.4.0-client.jar
+SimulatedExertion-1.12.2-1.4.0-universal.jar
 ```
 
 多人服务端安装 `server.jar`，多人客户端安装 `client.jar`；单人模式安装 `universal.jar`。同一侧不要同时安装多个同 modid 的 jar。
 
+在 IntelliJ IDEA 中将根目录作为 Gradle 项目打开，Gradle JVM 选 JDK 8。ForgeGradle 使用 Forge `1.12.2-14.23.5.2859` 和 MCP `stable 39-1.12`。从 `EntityPlayer.jump()` 等调用跳转时，如果 IDEA 显示反编译视图，点击 **Download Sources** 即可加载映射后的 Minecraft 源码。Java 和 Mixin 注解均使用 MCP 名称。构建时会生成 Mixin refmap，并将三个发行包中的 Minecraft 成员引用转换为运行时使用的 SRG 名称。
+
+开发环境默认加载 universal 入口。`./gradlew runClient` 和 `./gradlew runServer` 分别使用 `run/client/` 和 `run/server/`。在 Apple Silicon 上用 ARM64 JDK 8 运行时，Gradle 会自动准备客户端所需的原生库。运行 `./gradlew genIntellijRuns` 可生成 IDEA 调试配置。
+
 ## 测试
 
-`build-test.sh` 会构建测试 Mod，在独立目录启动一个临时 Forge 服务器，并验证公式、回复规则、命令、消耗倍率、旧配置迁移和 Mixin 注入。
+`integrationTest` 会在 `run/integration-test/` 安装独立的 Forge 服务端，装载 server 发行包、MixinBooter 和测试 Mod，并运行公式、回复规则、命令、配置迁移和 Mixin 注入用例。测试目录和端口 `127.0.0.1:25573` 专用于这组测试。首次运行前，请在该目录按 Minecraft 服务端的要求确认 `eula.txt`。
 
 ```bash
-./build-mod.sh
-./build-test.sh
+./gradlew integrationTest
 ```
-
-测试服务器使用 `25573` 端口，不会影响正式服务器。
